@@ -19,3 +19,6 @@ tmp/
 .vscode/
 .DS_Store
 .env
+
+/data/
+__pycache__/
