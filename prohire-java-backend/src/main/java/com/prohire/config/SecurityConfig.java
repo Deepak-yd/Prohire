@@ -2,6 +2,7 @@ package com.prohire.config;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
+import org.springframework.http.HttpMethod;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -29,15 +30,20 @@ public class SecurityConfig {
             .cors(cors -> cors.configure(http))
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> 
-                auth.requestMatchers("/auth/**").permitAll()
-                    .requestMatchers("/h2-console/**").permitAll()
+                auth.requestMatchers(HttpMethod.POST,"/auth/login","/auth/register").permitAll()
+                    .requestMatchers(HttpMethod.GET,"/health","/jobs","/jobs/professional/*","/categories","/professionals","/professionals/*/services","/professionals/*/reviews").permitAll()
+                    .requestMatchers(HttpMethod.GET,"/professionals/me").authenticated()
+                    .requestMatchers(HttpMethod.GET,"/professionals/*").permitAll()
+                    .requestMatchers(HttpMethod.GET,"/dashboard/metrics","/users/**","/reports/**","/settings/**","/share/**").hasRole("ADMIN")
+                    .requestMatchers("/users/**","/reports/**","/settings/**","/categories/**").hasRole("ADMIN")
                     .anyRequest().authenticated()
             );
 
         http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
         
-        // Allow H2 console frames
-        http.headers(headers -> headers.frameOptions(frame -> frame.disable()));
+        http.exceptionHandling(errors->errors
+            .authenticationEntryPoint((req,res,ex)->{res.setStatus(401);res.setContentType("application/json");res.getWriter().write("{\"error\":\"Authentication required\"}");})
+            .accessDeniedHandler((req,res,ex)->{res.setStatus(403);res.setContentType("application/json");res.getWriter().write("{\"error\":\"Access denied\"}");}));
 
         return http.build();
     }
@@ -56,7 +62,7 @@ public class SecurityConfig {
     public CorsFilter corsFilter() {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         CorsConfiguration config = new CorsConfiguration();
-        config.setAllowCredentials(true);
+        config.setAllowCredentials(false);
         config.addAllowedOriginPattern("*");
         config.addAllowedHeader("*");
         config.addAllowedMethod("*");

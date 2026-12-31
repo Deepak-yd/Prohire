@@ -17,25 +17,25 @@ function Navbar() {
   }, []);
 
   const navItems = useMemo(() => {
-    if (!token) return [{ to: "/", label: "Home" }];
+    if (!token) return [{ to: "/", label: "Home" },{to:"/professionals",label:"Freelancers"},{to:"/jobs",label:"Projects"}];
     
     const items = [
       { to: "/dashboard", label: "Dashboard" }
     ];
     
-    if (user?.role === "admin") {
+    if (user?.role === "ADMIN") {
       items.push({ to: "/admin", label: "Admin Panel" });
     }
     
-    if (user?.role === "user" || user?.role === "professional") {
+    if (user?.role === "USER" || user?.role === "PROFESSIONAL") {
       items.push({ to: "/connections", label: "Connections" });
     }
     
     items.push(
-      { to: "/jobs", label: "Jobs" },
-      { to: "/professionals", label: "Experts" },
+      { to: "/jobs", label: user?.role==="USER"?"Projects":"Find Work" },
+      { to: "/professionals", label: "Freelancers" },
       { to: "/messages", label: "Messages" },
-      { to: "/hires", label: "Hires" },
+      { to: "/hires", label: "Contracts" },
       { to: "/profile", label: "Profile" },
       { to: "/settings", label: "Settings" },
       { to: "/support", label: "Support" }
@@ -62,13 +62,13 @@ function Navbar() {
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-white text-2xl font-black italic shadow-2xl transition-all ${theme === 'dark' ? 'bg-indigo-600' : 'bg-slate-950'}`}>P</div>
           <div className="flex flex-col items-start pr-4">
              <h1 className="text-xl font-black tracking-tight leading-none italic uppercase">ProHire</h1>
-             <span className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.4em] mt-1 leading-none italic">Foundry Platform</span>
+             <span className="text-[9px] font-black text-indigo-500 uppercase tracking-[0.4em] mt-1 leading-none italic">Freelance Marketplace</span>
           </div>
         </button>
 
         {/* 🌙 DUAL-MATRIX CAPSULE NAV */}
-        <div className="flex items-center glass-panel border-white/5 bg-white/5 backdrop-blur-3xl px-3 py-2 rounded-full shadow-2xl border-[2px]">
-          <div className="flex items-center">
+        <div className="flex items-center min-w-0 glass-panel border-white/5 bg-white/5 backdrop-blur-3xl px-3 py-2 rounded-full shadow-2xl border-[2px]">
+          <div className="flex items-center overflow-x-auto scrollbar-hide min-w-0">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
@@ -98,12 +98,12 @@ function Navbar() {
             </button>
 
             {!token ? (
-              <button
+              <><button onClick={()=>navigate("/login")} className="px-4 py-3 text-[9px] font-black uppercase tracking-[0.3em] italic">Sign in</button><button
                 onClick={() => navigate("/register")}
                 className="btn-glow px-8 py-3 rounded-full text-[9px] font-black uppercase tracking-[0.3em] italic"
               >
-                Onboard
-              </button>
+                Join ProHire
+              </button></>
             ) : (
               <div className="relative">
                 <button
@@ -116,7 +116,7 @@ function Navbar() {
                 {isUserMenuOpen && (
                   <div className="absolute right-0 mt-8 w-72 glass-panel border-white/5 p-8 z-[200] animate-reveal shadow-2xl rounded-[2.5rem] border-[2px]">
                     <div className="mb-6 border-b border-white/5 pb-6">
-                       <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.5em] mb-2 leading-none italic">Neural Peer Verified</p>
+                       <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.5em] mb-2 leading-none italic">{user?.role==="PROFESSIONAL"?"Freelancer":user?.role==="ADMIN"?"Administrator":"Client"}</p>
                        <p className="text-lg font-black tracking-tight uppercase leading-none italic truncate">{user?.name}</p>
                        <p className="text-[10px] text-indigo-500 font-black font-mono tracking-widest mt-2 truncate opacity-60">{user?.email}</p>
                     </div>

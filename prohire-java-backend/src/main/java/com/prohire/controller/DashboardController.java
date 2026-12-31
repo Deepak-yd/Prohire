@@ -22,6 +22,8 @@ public class DashboardController {
     private final ProfessionalRepository professionalRepository;
 
     private final HireRepository hireRepository;
+    private final com.prohire.repository.ServiceRepository serviceRepository;
+    private final com.prohire.repository.JobRepository jobRepository;
 
     @GetMapping("/metrics")
     public Map<String, Object> getMetrics() {
@@ -37,9 +39,15 @@ public class DashboardController {
                 .mapToDouble(h -> h.getAmountValue() != null ? h.getAmountValue() : 0.0)
                 .sum();
         
-        // Provide a baseline for new systems or the actual value
-        metrics.put("revenue", revenue > 0 ? revenue : 125000.0);
-        metrics.put("totalServices", professionalRepository.findAll().stream().count()); // Rough estimate or count services
+        // Contract value is not proof of payment or platform revenue.
+        metrics.put("revenue", revenue);
+        metrics.put("totalContractValue", revenue);
+        var hires=hireRepository.findAll();
+        metrics.put("activeContracts",hires.stream().filter(h->java.util.List.of("ONGOING","SUBMITTED").contains(h.getStatus())).count());
+        metrics.put("completedContracts",hires.stream().filter(h->"COMPLETED".equals(h.getStatus())).count());
+        metrics.put("pendingProposals",hires.stream().filter(h->"PENDING".equals(h.getStatus())).count());
+        metrics.put("totalJobs",jobRepository.count());
+        metrics.put("totalServices", serviceRepository.count());
         
         return metrics;
     }

@@ -27,6 +27,21 @@ public class Hire {
     @JoinColumn(name = "service_id")
     private Service service;
 
+    @ManyToOne
+    @JoinColumn(name = "job_id")
+    private Job job;
+
+    // OFFER (client-to-freelancer) or PROPOSAL (freelancer-to-client)
+    private String kind;
+
+    @Column(columnDefinition = "TEXT")
+    private String deliveryNotes;
+
+    private Integer reviewRating;
+    @Column(columnDefinition = "TEXT")
+    private String reviewComment;
+    private LocalDateTime reviewedAt;
+
     private Double amountValue;
     
     private String serviceTitle;

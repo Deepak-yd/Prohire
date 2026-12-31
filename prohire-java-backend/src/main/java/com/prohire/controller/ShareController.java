@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/share")
-@CrossOrigin(origins = "*") // Allow frontend access
+@RequestMapping("/share")
+
 @SuppressWarnings("null")
 public class ShareController {
 

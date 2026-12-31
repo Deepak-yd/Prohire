@@ -32,32 +32,43 @@ public class AuthController {
     private final UserRepository userRepository;
 
     private final PasswordEncoder passwordEncoder;
+    private final com.prohire.repository.ProfessionalRepository professionalRepository;
 
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody AuthRequest authRequest) {
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(authRequest.getEmail(), authRequest.getPassword()));
+        String email=authRequest.getEmail()==null?"":authRequest.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        try { authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(email, authRequest.getPassword())); }
+        catch(org.springframework.security.core.AuthenticationException invalid) {
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.UNAUTHORIZED,"Incorrect email or password");
+        }
 
-        final UserDetails userDetails = userDetailsService.loadUserByUsername(authRequest.getEmail());
+        final UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         final String jwt = jwtUtils.generateToken(userDetails);
 
-        User user = userRepository.findByEmail(authRequest.getEmail()).orElse(null);
+        User user = userRepository.findByEmail(email).orElse(null);
 
         return ResponseEntity.ok(new AuthResponse(jwt, user));
     }
 
     @SuppressWarnings("null")
     @PostMapping("/register")
+    @org.springframework.transaction.annotation.Transactional
     public ResponseEntity<?> register(@RequestBody AuthRequest authRequest) {
-        if (userRepository.findByEmail(authRequest.getEmail()).isPresent()) {
-            return ResponseEntity.badRequest().body("Email already exists");
-        }
+        String email=authRequest.getEmail()==null?"":authRequest.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        String role=authRequest.getRole()==null?"USER":authRequest.getRole().toUpperCase(java.util.Locale.ROOT);
+        if("CLIENT".equals(role))role="USER";
+        if("FREELANCER".equals(role))role="PROFESSIONAL";
+        MarketplaceAccess.valid(java.util.List.of("USER","PROFESSIONAL").contains(role),"Invalid account role");
+        MarketplaceAccess.valid(email.length()<=254&&email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$"),"Valid email required");
+        MarketplaceAccess.valid(authRequest.getPassword()!=null&&authRequest.getPassword().length()>=8&&authRequest.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length<=72,"Password must be 8–72 bytes");
+        String fullName=MarketplaceAccess.text(authRequest.getFullName(),150,true,"Name required");
+        MarketplaceAccess.state(userRepository.findByEmail(email).isEmpty(),"Email already registered");
 
         User user = User.builder()
-                .email(authRequest.getEmail())
+                .email(email)
                 .password(passwordEncoder.encode(authRequest.getPassword()))
-                .fullName(authRequest.getFullName())
-                .role(authRequest.getRole() != null ? authRequest.getRole().toUpperCase() : "USER")
+                .fullName(fullName)
+                .role(role)
                 .isEmailVerified(false)
                 .build();
 
@@ -65,7 +76,8 @@ public class AuthController {
         Profile profile = Profile.builder().user(user).build();
         user.setProfile(profile);
 
-        userRepository.save(user);
+        userRepository.saveAndFlush(user);
+        if("PROFESSIONAL".equals(role)) professionalRepository.save(com.prohire.model.Professional.builder().user(user).title("Freelancer").skills(new java.util.ArrayList<>()).rateValue(0.0).rating(0.0).reviewCount(0).build());
 
         final UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
         final String jwt = jwtUtils.generateToken(userDetails);
@@ -77,7 +89,7 @@ public class AuthController {
     public ResponseEntity<?> getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        User user = userRepository.findByEmail(email).orElse(null);
+        User user = userRepository.findByEmail(email).orElseThrow(()->MarketplaceAccess.missing("Account not found"));
         return ResponseEntity.ok(user);
     }
 

@@ -24,7 +24,7 @@ function Login() {
       applySession(data);
       navigate("/dashboard");
     } catch (err) {
-      setError(err?.message || "Identity recall failed. Neural link severed.");
+      setError(err?.message || "Unable to sign in. Please check your credentials and try again.");
     } finally {
       setLoading(false);
     }
@@ -52,7 +52,7 @@ function Login() {
            </h1>
            
            <p className="text-slate-500 text-lg font-bold uppercase tracking-tight max-w-[320px] italic border-l-2 border-indigo-500/50 pl-6">
-              Sign in to manage your professional tasks and connections.
+              Sign in to manage freelance projects, service contracts and messages.
            </p>
         </div>
 
@@ -76,7 +76,7 @@ function Login() {
                        <label className="block text-[8.5px] font-black text-slate-600 uppercase tracking-[0.3em] px-2 italic">Email Address</label>
                        <input
                           type="email"
-                          required
+                          required autoComplete="email"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           className="form-input w-full rounded-xl px-6 py-4 text-sm font-black italic tracking-tight focus:ring-2 ring-indigo-500/20 outline-none transition-all placeholder:opacity-50"
@@ -87,7 +87,7 @@ function Login() {
                        <label className="block text-[8.5px] font-black text-slate-600 uppercase tracking-[0.3em] px-2 italic">Password</label>
                        <input
                           type="password"
-                          required
+                          required autoComplete="current-password"
                           value={formData.password}
                           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                           className="form-input w-full rounded-xl px-6 py-4 text-sm font-black italic tracking-tight focus:ring-2 ring-indigo-500/20 outline-none transition-all placeholder:opacity-50"
@@ -97,13 +97,13 @@ function Login() {
                  </div>
 
                  <div className="flex items-center justify-between px-2">
-                    <label className="flex items-center gap-2.5 cursor-pointer group">
+                    <label className="flex items-center gap-2.5 group">
                        <div className="w-3.5 h-3.5 rounded-md border border-white/10 group-hover:border-indigo-500 transition-all flex items-center justify-center overflow-hidden">
-                          <div className="w-2 h-2 bg-indigo-500 rounded-sm opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                          <div className="w-2 h-2 bg-indigo-500 rounded-sm opacity-100 transition-opacity"></div>
                        </div>
-                       <span className="text-[8.5px] font-black text-slate-500 uppercase tracking-[0.25em] italic">Remember Me</span>
+                       <span className="text-[8.5px] font-black text-slate-500 uppercase tracking-[0.25em] italic">Session stays signed in</span>
                     </label>
-                    <button type="button" className="text-[8.5px] font-black text-indigo-500/60 hover:text-indigo-400 uppercase tracking-[0.25em] italic transition-colors">Forgot Password?</button>
+                    <button type="button" onClick={() => setError("Self-service password reset is not available yet. Contact the platform administrator for account recovery.")} className="text-[8.5px] font-black text-indigo-500/60 hover:text-indigo-400 uppercase tracking-[0.25em] italic transition-colors">Password Help</button>
                  </div>
 
                  <button
@@ -139,7 +139,7 @@ function Login() {
       <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03] pointer-events-none"></div>
       <div className="absolute bottom-10 left-1/2 -translate-x-1/2 flex items-center gap-20 opacity-10 pointer-events-none">
          {[...Array(4)].map((_, i) => (
-           <div key={i} className="text-[10px] font-black uppercase tracking-[1em] text-white">SYSTEM_ID_00{i+1}</div>
+           <div key={i} className="text-[10px] font-black uppercase tracking-[1em] text-white">PROHIRE_0{i+1}</div>
          ))}
       </div>
     </div>
