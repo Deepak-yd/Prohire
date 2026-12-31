@@ -1,11 +1,14 @@
-function Categories() {
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { fetchCategories } from "../api";
 
-  const categories = [
-    { id: 1, name: "Web Development", desc: "Frontend and backend developers" },
-    { id: 2, name: "Design", desc: "UI/UX and graphic designers" },
-    { id: 3, name: "Marketing", desc: "Digital marketing experts" },
-    { id: 4, name: "Writing", desc: "Content and copy writers" }
-  ];
+function Categories() {
+  const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    fetchCategories().then(setCategories).catch(() => setError("Categories are unavailable."));
+  }, []);
 
   return (
     <section className="bg-white py-16">
@@ -13,24 +16,25 @@ function Categories() {
       <div className="max-w-7xl mx-auto px-6">
 
         <h2 className="text-3xl font-bold text-center mb-10">
-          Popular Categories
+          Freelance Categories
         </h2>
 
+        {error && <p role="alert">{error}</p>}
         <div className="grid md:grid-cols-4 gap-6">
 
           {categories.map((cat) => (
-            <div
+            <button type="button" onClick={() => navigate(`/professionals?category=${encodeURIComponent(cat.name)}`)}
               key={cat.id}
-              className="p-6 border rounded-lg shadow-sm hover:shadow-md transition"
+              className="text-left p-6 border rounded-lg shadow-sm hover:shadow-md transition"
             >
               <h3 className="text-xl font-semibold">
                 {cat.name}
               </h3>
 
               <p className="text-gray-600 mt-2">
-                {cat.desc}
+                {cat.description || "Discover talent and projects"}
               </p>
-            </div>
+            </button>
           ))}
 
         </div>

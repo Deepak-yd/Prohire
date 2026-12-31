@@ -1,8 +1,8 @@
-function PageHeader({ title, subtitle, badge, children }) {
+function PageHeader({ title, subtitle, badge, children, stackActions = false }) {
   return (
     <div className="space-y-8 animate-reveal opacity-0 pt-8">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-10 border-b border-white/5 pb-12">
-        <div className="space-y-6 max-w-3xl">
+      <div className={`flex flex-col ${stackActions?"":"lg:flex-row lg:items-end"} justify-between gap-10 border-b border-white/5 pb-12 min-w-0`}>
+        <div className="space-y-6 max-w-3xl min-w-0">
           {badge && (
             <div className="inline-flex items-center gap-3 px-5 py-1.5 rounded-full bg-white/5 border border-white/5 shadow-inner group transition-all hover:border-indigo-500/50">
               <div className="w-1 h-1 bg-indigo-500 rounded-full animate-pulse group-hover:scale-150 transition-transform"></div>
@@ -23,7 +23,7 @@ function PageHeader({ title, subtitle, badge, children }) {
           </div>
         </div>
         {children && (
-          <div className="lg:mb-4 lg:pt-0 pt-6 animate-reveal">
+          <div className="lg:mb-4 lg:pt-0 pt-6 animate-reveal min-w-0 max-w-full">
             {children}
           </div>
         )}

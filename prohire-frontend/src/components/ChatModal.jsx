@@ -7,6 +7,8 @@ function ChatModal({ recipient, onClose }) {
   const [isLoading, setIsLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState(null);
   const scrollRef = useRef(null);
+  const [error,setError]=useState("");
+  const [sending,setSending]=useState(false);
 
   const loadData = async () => {
     try {
@@ -17,7 +19,7 @@ function ChatModal({ recipient, onClose }) {
       setMessages(msgs);
       setCurrentUser(me);
     } catch (err) {
-      console.error("Chat frequency disrupted.");
+      setError(err.message||"Unable to load conversation.");
     } finally {
       setIsLoading(false);
     }
@@ -37,15 +39,16 @@ function ChatModal({ recipient, onClose }) {
 
   const handleSend = async (e) => {
     e.preventDefault();
-    if (!newMessage.trim()) return;
+    if (!newMessage.trim()||sending) return;
+    setSending(true);setError("");
 
     try {
       const sent = await sendMessage(recipient.id, newMessage);
-      setMessages([...messages, { ...sent, sender: currentUser }]);
+      setMessages(prev=>[...prev.filter(m=>m.id!==sent.id),sent]);
       setNewMessage("");
     } catch (err) {
-      alert("Transmission failed.");
-    }
+      setError(err.message);
+    }finally{setSending(false);}
   };
 
   return (
@@ -59,18 +62,19 @@ function ChatModal({ recipient, onClose }) {
                  {recipient.name?.[0] || recipient.email?.[0] || 'P'}
               </div>
               <div className="space-y-1">
-                 <h3 className="text-xl font-black italic uppercase tracking-tighter shimmer-text">{recipient.name || recipient.email}</h3>
+                 <h3 className="text-xl font-black italic uppercase tracking-tighter shimmer-text">{recipient.fullName || recipient.name || recipient.email}</h3>
                  <div className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_lime]"></span>
-                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] italic">Encryption_Active</span>
+                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] italic">Direct message</span>
                  </div>
               </div>
            </div>
-           <button onClick={onClose} className="w-12 h-12 rounded-2xl border border-white/5 flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all">
+           <button aria-label="Close chat" onClick={onClose} className="w-12 h-12 rounded-2xl border border-white/5 flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 transition-all">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M6 18L18 6M6 6l12 12"></path></svg>
            </button>
         </div>
 
+        {error&&<p role="alert" className="px-8 text-pink-500">{error}</p>}
         {/* Messages */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-10 space-y-8 scrollbar-hide">
            {isLoading ? (
@@ -79,12 +83,12 @@ function ChatModal({ recipient, onClose }) {
              </div>
            ) : messages.length === 0 ? (
              <div className="h-full flex flex-col items-center justify-center text-center opacity-20">
-                <p className="text-6xl font-black italic uppercase italic">Void</p>
+                <p className="text-6xl font-black italic uppercase italic">New chat</p>
                 <p className="text-[9px] font-black uppercase tracking-[0.6em] mt-4">Start the conversation</p>
              </div>
            ) : (
              messages.map((msg, i) => {
-               const isMe = msg.senderId === currentUser?.id;
+               const isMe=String(msg.senderId??msg.sender?.id)===String(currentUser?.id);
                return (
                  <div key={msg.id || i} className={`flex ${isMe ? 'justify-end' : 'justify-start'} animate-reveal`}>
                     <div className={`max-w-[80%] space-y-2`}>
@@ -104,12 +108,12 @@ function ChatModal({ recipient, onClose }) {
         {/* Input */}
         <form onSubmit={handleSend} className="p-8 border-t border-white/5 bg-white/2 flex gap-4">
            <input 
-             value={newMessage}
+             aria-label="Message" maxLength={10000} value={newMessage}
              onChange={(e) => setNewMessage(e.target.value)}
-             placeholder="Encode message..."
+             placeholder="Write a message..."
              className="flex-1 bg-white/5 border-white/5 rounded-2xl px-6 py-4 text-sm font-bold italic focus:ring-2 ring-indigo-500/20 transition-all outline-none"
            />
-           <button type="submit" className="px-8 py-4 bg-indigo-600 rounded-2xl text-[9px] font-black uppercase tracking-[0.4em] italic shadow-xl hover:bg-slate-950 transition-all active:scale-95">
+           <button disabled={sending} type="submit" className="px-8 py-4 bg-indigo-600 rounded-2xl text-[9px] font-black uppercase tracking-[0.4em] italic shadow-xl hover:bg-slate-950 transition-all active:scale-95">
               Send
            </button>
         </form>

@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { fetchProfessionals } from "../api";
+import { useNavigate } from "react-router-dom";
 
 function FeaturedProfessionals() {
+  const navigate = useNavigate();
   const [professionals, setProfessionals] = useState([]);
 
   useEffect(() => {
@@ -16,7 +18,7 @@ function FeaturedProfessionals() {
       <div className="max-w-7xl mx-auto px-6">
 
         <h2 className="text-3xl font-bold text-center mb-10">
-          Featured Professionals
+          Featured Freelancers
         </h2>
 
         <div className="grid md:grid-cols-3 gap-6">
@@ -41,7 +43,7 @@ function FeaturedProfessionals() {
                 {pro.rate}
               </p>
 
-              <button className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+              <button onClick={() => navigate(`/professionals?freelancer=${pro.id}`)} className="mt-4 bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
                 View Profile
               </button>
 
