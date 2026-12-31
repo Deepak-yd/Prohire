@@ -1,17 +1,18 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { register } from "../api";
 import { useAuth } from "../context/useAuth";
 
 function Register() {
   const { applySession } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
-    role: "user",
+    role: searchParams.get("role") === "freelancer" ? "professional" : "user",
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -52,7 +53,7 @@ function Register() {
            </h1>
            
            <p className="text-slate-500 text-lg font-bold uppercase tracking-tight max-w-[380px] italic border-l-4 border-indigo-500/50 pl-8 leading-relaxed">
-              Create your account to start hiring professionals or listing your own expertise.
+              Join as a client to post projects or as a freelancer to offer your services.
            </p>
         </div>
 
@@ -61,7 +62,7 @@ function Register() {
               
               <div className="mb-10 text-center lg:text-left">
                  <h2 className="text-3xl font-black italic uppercase tracking-tighter mb-1">Sign Up</h2>
-                 <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] italic leading-none">Join our professional community</p>
+                 <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.4em] italic leading-none">Create your freelance marketplace account</p>
               </div>
 
               {error && (
@@ -76,7 +77,7 @@ function Register() {
                        <label className="block text-[8.5px] font-black text-slate-700 uppercase tracking-[0.3em] italic px-1">Full Name</label>
                        <input
                           type="text"
-                          required
+                          required autoComplete="name"
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                           className="form-input w-full rounded-xl px-8 py-4 text-base font-black italic tracking-tight outline-none transition-all placeholder:opacity-50"
@@ -88,7 +89,7 @@ function Register() {
                        <label className="block text-[8.5px] font-black text-slate-700 uppercase tracking-[0.3em] italic px-1">Email Address</label>
                        <input
                           type="email"
-                          required
+                          required autoComplete="email"
                           value={formData.email}
                           onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                           className="form-input w-full rounded-xl px-8 py-4 text-base font-black italic tracking-tight outline-none transition-all placeholder:opacity-50"
@@ -100,7 +101,7 @@ function Register() {
                        <label className="block text-[8.5px] font-black text-slate-700 uppercase tracking-[0.3em] italic px-1">Password</label>
                        <input
                           type="password"
-                          required
+                          required minLength={8} autoComplete="new-password"
                           value={formData.password}
                           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                           className="form-input w-full rounded-xl px-8 py-4 text-base font-black italic tracking-tight outline-none transition-all placeholder:opacity-50"
@@ -113,7 +114,7 @@ function Register() {
                        <div className="grid grid-cols-2 gap-3">
                           {[
                             { id: 'user', label: 'Client', icon: '👤' },
-                            { id: 'professional', label: 'Pro', icon: '🛠️' }
+                            { id: 'professional', label: 'Freelancer', icon: '🛠️' }
                           ].map(r => (
                              <button
                                 key={r.id}

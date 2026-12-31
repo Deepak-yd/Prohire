@@ -4,7 +4,6 @@ import {
   deleteUser,
   fetchDashboardMetrics,
   fetchPlatformSettings,
-  fetchProfessionals,
   fetchReports,
   fetchUsers,
   fetchCategories,
@@ -47,7 +46,7 @@ function AdminPanel() {
         if (activeTab === "reports") setReports(await fetchReports());
         if (activeTab === "settings") setSettings(await fetchPlatformSettings());
       } catch (err) {
-        if (isMounted) setError(`Access Denied: ${activeTab} sector.`);
+        if (isMounted) setError(`Unable to load ${activeTab}. ${err.message}`);
       } finally {
         if (isMounted) setIsLoading(false);
       }
@@ -113,7 +112,7 @@ function AdminPanel() {
               <div className="w-12 h-12 bg-slate-950 rounded-xl flex items-center justify-center font-black text-white text-2xl shadow-xl italic">A</div>
               <div className="space-y-1">
                  <h2 className="text-[10px] font-black text-indigo-600 uppercase tracking-[0.3em] leading-none mb-1">Platform Admin</h2>
-                 <p className="text-[8.5px] font-black text-slate-400 uppercase tracking-[0.25em] italic leading-none">Level 99 Authority</p>
+                 <p className="text-[8.5px] font-black text-slate-400 uppercase tracking-[0.25em] italic leading-none">Marketplace Administrator</p>
               </div>
            </div>
 
@@ -150,8 +149,8 @@ function AdminPanel() {
         
         <PageHeader 
           title={tabs.find(t => t.id === activeTab)?.label} 
-          subtitle="Manage users, platform settings, and view growth reports through the central command panel."
-          badge="Admin Mode: Online"
+          subtitle="Manage marketplace accounts, categories, contract reporting and platform settings."
+          badge="Admin Workspace"
         />
 
         {error && (
@@ -166,9 +165,9 @@ function AdminPanel() {
              <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">
                 {[
                   { label: "Total Users", value: metrics?.totalUsers || 0, icon: "👤", color: "text-indigo-600" },
-                  { label: "Professionals", value: metrics?.totalProfessionals || 0, icon: "🎖️", color: "text-teal-600" },
+                  { label: "Freelancers", value: metrics?.totalProfessionals || 0, icon: "🎖️", color: "text-teal-600" },
                   { label: "Active Services", value: metrics?.totalServices || 0, icon: "📦", color: "text-amber-600" },
-                  { label: "Net Revenue", value: `$${metrics?.totalRevenue || 0}`, icon: "💰", color: "text-emerald-700" }
+                  { label: "Completed Contract Value", value: `$${metrics?.totalRevenue || 0}`, icon: "💰", color: "text-emerald-700" }
                 ].map((card, i) => (
                    <div key={i} className="premium-glass p-8 relative bg-white border border-slate-100 group shadow-xl rounded-[2rem] hover:border-indigo-500/30 transition-all">
                       <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-4 italic leading-none">{card.label}</p>
@@ -184,7 +183,7 @@ function AdminPanel() {
                       <div className="space-y-4">
                          <h3 className="bg-slate-950 text-white px-8 py-3 w-fit italic font-black uppercase text-sm tracking-[0.4em] rounded-xl shadow-xl">Platform Health</h3>
                          <p className="text-slate-500 text-xl font-bold uppercase tracking-tight max-w-sm leading-relaxed italic border-l-[3px] border-indigo-500/20 pl-8">
-                           System synchronization is steady. Monitoring active nodes and transaction sequences across all sectors.
+                           Review actual account and contract counts. Manage client and freelancer access from the Users tab.
                          </p>
                       </div>
                    </div>
@@ -192,11 +191,11 @@ function AdminPanel() {
 
                 <div className="lg:col-span-4 grid gap-6">
                    <div className="premium-glass p-10 bg-white border-slate-100 shadow-xl rounded-[2.5rem] flex flex-col justify-center">
-                      <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8 italic border-b border-indigo-50 pb-4">Performance Metrics</h4>
+                      <h4 className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] mb-8 italic border-b border-indigo-50 pb-4">Contract Status</h4>
                       <div className="space-y-6">
                          {[
-                           { label: "Platform Uptime", val: 99.9, color: "bg-indigo-600" },
-                           { label: "Database Sync", val: 100, color: "bg-slate-950" },
+                           { label: "Completed contracts", val: Math.round(100*(metrics?.completedContracts||0)/Math.max(1,(metrics?.completedContracts||0)+(metrics?.activeContracts||0)+(metrics?.pendingProposals||0))), color: "bg-indigo-600" },
+                           { label: "Active contracts", val: Math.round(100*(metrics?.activeContracts||0)/Math.max(1,(metrics?.completedContracts||0)+(metrics?.activeContracts||0)+(metrics?.pendingProposals||0))), color: "bg-slate-950" },
                          ].map(stat => (
                             <div key={stat.label}>
                                <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-[0.2em] mb-3 italic">
@@ -223,12 +222,12 @@ function AdminPanel() {
                 <div className="premium-glass p-12 bg-white border-slate-100 shadow-2xl rounded-[3rem] space-y-10 group hover:border-indigo-500/20 transition-all">
                    <div>
                       <h3 className="text-xl font-black italic uppercase tracking-tighter text-slate-950 mb-2">User Distribution</h3>
-                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic">Current Personnel Architecture</p>
+                      <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic">Marketplace Accounts</p>
                    </div>
                    <div className="space-y-6">
                       {[
                         { label: "Clients", count: reports.usersByRole.user, icon: "👤", color: "bg-indigo-600" },
-                        { label: "Professionals", count: reports.usersByRole.professional, icon: "🛠️", color: "bg-emerald-600" },
+                        { label: "Freelancers", count: reports.usersByRole.professional, icon: "🛠️", color: "bg-emerald-600" },
                         { label: "Admins", count: reports.usersByRole.admin, icon: "⚡", color: "bg-slate-950" }
                       ].map(row => {
                          const total = Object.values(reports.usersByRole).reduce((a, b) => a + b, 0);
@@ -240,7 +239,7 @@ function AdminPanel() {
                                      <span className="text-lg opacity-40">{row.icon}</span>
                                      <span className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500 group-hover/row:text-slate-950 transition-colors uppercase">{row.label}</span>
                                   </div>
-                                  <span className="text-sm font-black text-slate-950 italic">{row.count} Nodes ({percent}%)</span>
+                                  <span className="text-sm font-black text-slate-950 italic">{row.count} Accounts ({percent}%)</span>
                                </div>
                                <div className="h-1.5 w-full bg-slate-50 rounded-full overflow-hidden shadow-inner">
                                   <div className={`h-full ${row.color} transition-all duration-[1.5s]`} style={{ width: `${percent}%` }}></div>
@@ -254,7 +253,7 @@ function AdminPanel() {
                 {/* Hire Success Analytics */}
                 <div className="premium-glass p-12 bg-white border-slate-100 shadow-2xl rounded-[3rem] space-y-10 group hover:border-indigo-500/20 transition-all">
                    <div>
-                      <h3 className="text-xl font-black italic uppercase tracking-tighter text-slate-950 mb-2">Engagement Metrics</h3>
+                      <h3 className="text-xl font-black italic uppercase tracking-tighter text-slate-950 mb-2">Contract Status</h3>
                       <p className="text-[9px] font-black text-slate-400 uppercase tracking-[0.3em] italic">Platform Project Status Breakdown</p>
                    </div>
                    <div className="grid grid-cols-2 gap-6">
@@ -268,22 +267,22 @@ function AdminPanel() {
                    <div className="pt-4 border-t border-slate-50 flex justify-between items-center">
                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] italic">Project Completion Rate</p>
                       <p className="text-xl font-black text-emerald-600 italic">
-                        {Math.round((reports.hiresByStatus.Completed / (Object.values(reports.hiresByStatus).reduce((a, b) => a + b, 0) || 1)) * 100)}%
+                        {Math.round(((reports.hiresByStatus.COMPLETED||0) / (Object.values(reports.hiresByStatus).reduce((a, b) => a + b, 0) || 1)) * 100)}%
                       </p>
                    </div>
                 </div>
              </div>
 
              <div className="premium-glass p-16 bg-slate-950 text-white shadow-2xl rounded-[4rem] relative overflow-hidden flex flex-col lg:flex-row items-center gap-16 border-[2px] border-white/5">
-                <div className="absolute top-0 right-0 p-16 text-9xl opacity-[0.03] grayscale italic font-black uppercase rotate-6 pointer-events-none">STRATEGIC_INTEL</div>
+                <div className="absolute top-0 right-0 p-16 text-9xl opacity-[0.03] grayscale italic font-black uppercase rotate-6 pointer-events-none">MARKETPLACE DATA</div>
                 <div className="flex-1 space-y-6">
-                   <h2 className="text-3xl font-black italic tracking-tighter uppercase leading-none">Net Platform Growth</h2>
+                   <h2 className="text-3xl font-black italic tracking-tighter uppercase leading-none">Completed Contract Value</h2>
                    <p className="text-slate-400 text-base font-bold uppercase tracking-tight max-w-lg leading-relaxed italic border-l-[3px] border-white/20 pl-8">
-                     Analyzing user behavior patterns and connection success rates indicate a steady upward trend in professional-to-client conversions.
+                     This is the recorded value of completed contracts. Payments are not processed by ProHire.
                    </p>
                 </div>
                 <div className="flex flex-col items-center justify-center p-12 bg-white/5 rounded-[3rem] border border-white/10 shadow-inner min-w-[240px]">
-                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-4 italic">Total Transactions</p>
+                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] mb-4 italic">Contract Value</p>
                    <p className="text-6xl font-black text-indigo-400 italic tracking-tighter">${reports.totalRevenue}</p>
                 </div>
              </div>
@@ -296,7 +295,7 @@ function AdminPanel() {
             <form onSubmit={handleCreateUser} className="premium-glass p-8 bg-white border-slate-100 flex flex-wrap lg:flex-nowrap gap-6 items-end shadow-xl rounded-[2.5rem] border-[2px]">
               <div className="flex-1 min-w-[200px] space-y-3">
                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] italic px-1">Name</label>
-                 <input value={newUser.name} onChange={(e) => setNewUser((p) => ({ ...p, name: e.target.value }))} placeholder="Subject Name" className="form-input py-4 bg-slate-50 border-slate-50 italic text-sm" required />
+                 <input value={newUser.name} onChange={(e) => setNewUser((p) => ({ ...p, name: e.target.value }))} placeholder="Full name" className="form-input py-4 bg-slate-50 border-slate-50 italic text-sm" required />
               </div>
               <div className="flex-1 min-w-[200px] space-y-3">
                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] italic px-1">Email</label>
@@ -309,13 +308,13 @@ function AdminPanel() {
               <div className="flex-1 min-w-[150px] space-y-3">
                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.3em] italic px-1">Role</label>
                  <select value={newUser.role} onChange={(e) => setNewUser((p) => ({ ...p, role: e.target.value }))} className="form-input py-4 bg-slate-50 border-slate-50 text-[10px] font-black uppercase italic text-indigo-600 outline-none">
-                    <option value="user">USER</option>
-                    <option value="professional">PRO</option>
+                    <option value="user">CLIENT</option>
+                    <option value="professional">FREELANCER</option>
                     <option value="admin">ADMIN</option>
                  </select>
               </div>
               <button type="submit" disabled={isCreating} className="px-10 py-5 bg-slate-950 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.3em] shadow-xl hover:bg-indigo-600 transition-all italic h-[52px] disabled:opacity-50">
-                 {isCreating ? "Inscribing..." : "Inscribe"}
+                 {isCreating ? "Creating..." : "Create account"}
               </button>
             </form>
 
@@ -353,8 +352,8 @@ function AdminPanel() {
                         </td>
                         <td className="px-10 py-8 text-right">
                           <div className="flex items-center justify-end gap-6">
-                             <button onClick={() => toggleUserStatus(u)} className="text-[10px] font-black uppercase text-indigo-600 hover:text-slate-950 transition italic underline underline-offset-4 decoration-indigo-100">Toggle</button>
-                             <button onClick={() => deleteUser(u.id).then(() => fetchUsers().then(setUsers))} className="text-[10px] font-black uppercase text-pink-600 hover:text-slate-950 transition italic underline underline-offset-4 decoration-pink-100">Remove</button>
+                             <button onClick={() => toggleUserStatus(u)} className="text-[10px] font-black uppercase text-indigo-600 hover:text-slate-950 transition italic underline underline-offset-4 decoration-indigo-100">{u.status==="Active"?"Suspend":"Reactivate"}</button>
+                             <button onClick={async()=>{if(!window.confirm("Deactivate this account? Existing contract history remains."))return;try{await deleteUser(u.id);setUsers(await fetchUsers())}catch(e){setError(e.message)}}} className="text-[10px] font-black uppercase text-pink-600 hover:text-slate-950 transition italic underline underline-offset-4 decoration-pink-100">Deactivate</button>
                           </div>
                         </td>
                       </tr>
@@ -379,7 +378,7 @@ function AdminPanel() {
                  <input value={newCat.description} onChange={(e) => setNewCat((p) => ({ ...p, description: e.target.value }))} placeholder="Expert security and ethical hacking services." className="form-input py-4 bg-slate-50 border-slate-50 italic text-sm" required />
               </div>
               <button type="submit" disabled={isCreating} className="px-10 py-5 bg-slate-950 text-white rounded-xl text-[10px] font-black uppercase tracking-[0.3em] shadow-xl hover:bg-indigo-600 transition-all italic h-[52px] disabled:opacity-50">
-                 {isCreating ? "Manifesting..." : "Add Sector"}
+                 {isCreating ? "Creating..." : "Add category"}
               </button>
             </form>
 
@@ -388,12 +387,12 @@ function AdminPanel() {
                  <div key={cat.id} className="premium-glass p-8 bg-white border-slate-100 shadow-xl rounded-[2.5rem] relative group border-[1.5px] hover:border-indigo-600/30 transition-all">
                     <div className="flex justify-between items-start mb-6">
                        <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center font-black italic">{cat.name?.[0]}</div>
-                       <button onClick={() => deleteCategory(cat.id).then(() => fetchCategories().then(setCategories))} className="p-2 text-slate-300 hover:text-pink-600 transition-colors">
+                       <button aria-label={`Remove ${cat.name}`} onClick={async()=>{if(!window.confirm("Remove this unused category?"))return;try{await deleteCategory(cat.id);setCategories(await fetchCategories())}catch(e){setError(e.message)}}} className="p-2 text-slate-300 hover:text-pink-600 transition-colors">
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                        </button>
                     </div>
                     <h4 className="text-xl font-black italic uppercase tracking-tighter text-slate-950 mb-2 truncate">{cat.name}</h4>
-                    <p className="text-[10px] text-slate-400 font-bold leading-relaxed line-clamp-2 italic">{cat.description || 'Verified node sector in the platform grid.'}</p>
+                    <p className="text-[10px] text-slate-400 font-bold leading-relaxed line-clamp-2 italic">{cat.description || 'Marketplace service category.'}</p>
                  </div>
                ))}
             </div>
@@ -410,7 +409,7 @@ function AdminPanel() {
                        <input value={settings.platformName} onChange={(e) => setSettings((p) => ({ ...p, platformName: e.target.value }))} className="form-input text-4xl font-black italic bg-slate-50 border-slate-50 py-8 px-10 rounded-2xl shadow-inner focus:bg-white transition-all outline-none" />
                     </div>
                     <div className="space-y-6">
-                       <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] italic px-2 border-l-[3px] border-slate-200 pl-4">Service Fee (%)</label>
+                       <label className="block text-[10px] font-black text-slate-400 uppercase tracking-[0.4em] italic px-2 border-l-[3px] border-slate-200 pl-4">Reference commission (%) — no payments charged</label>
                        <div className="relative group/rate max-w-[200px]">
                           <input type="number" value={settings.commissionRate} onChange={(e) => setSettings((p) => ({ ...p, commissionRate: Number(e.target.value) }))} className="form-input text-5xl font-black tracking-tight italic bg-slate-50 border-slate-50 py-10 px-12 rounded-2xl shadow-inner text-center focus:bg-white transition-all outline-none" />
                        </div>
