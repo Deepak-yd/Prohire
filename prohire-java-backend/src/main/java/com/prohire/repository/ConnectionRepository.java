@@ -6,6 +6,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("select e from Connection e where e.id = :id")
+    java.util.Optional<Connection> lockById(@org.springframework.data.repository.query.Param("id") Long id);
     List<Connection> findBySender(User sender);
     List<Connection> findByReceiver(User receiver);
     @org.springframework.data.jpa.repository.Query("SELECT c FROM Connection c WHERE (c.sender = :u1 OR c.receiver = :u2) AND c.status = :status")
