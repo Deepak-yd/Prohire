@@ -15,7 +15,7 @@ import java.util.function.Function;
 @Component
 public class JwtUtils {
 
-    @Value("${PROHIRE_JWT_SECRET:super-secret-key-that-is-at-least-32-characters-long}")
+    @Value("${PROHIRE_JWT_SECRET}")
     private String jwtSecret;
 
     @Value("${prohire.jwt.expiration:86400000}")
