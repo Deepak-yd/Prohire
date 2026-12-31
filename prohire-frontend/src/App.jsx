@@ -26,9 +26,7 @@ function App() {
           <Route
             path="/professionals"
             element={
-              <ProtectedRoute>
-                <Professionals />
-              </ProtectedRoute>
+              <Professionals />
             }
           />
           <Route

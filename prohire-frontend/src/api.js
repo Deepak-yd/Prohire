@@ -1,5 +1,5 @@
 const rawApiUrl = import.meta.env.VITE_API_URL || 
-  (typeof window !== 'undefined' && window.location.hostname === 'localhost' 
+  (typeof window !== 'undefined' && ['localhost','127.0.0.1'].includes(window.location.hostname)
     ? "http://localhost:8080/api" 
     : "https://prohire-gkin.onrender.com/api");
 
@@ -17,7 +17,7 @@ function getToken() {
 function normalizeRole(role) {
   const value = String(role || '').toUpperCase();
   if (value === 'ADMIN') return 'ADMIN';
-  if (value === 'PROFESSIONAL') return 'PROFESSIONAL';
+  if (value === 'PROFESSIONAL' || value === 'FREELANCER') return 'PROFESSIONAL';
   return 'USER';
 }
 
@@ -26,6 +26,7 @@ function shapeUser(user) {
   return {
     ...user,
     role: normalizeRole(user.role),
+    name: user.fullName || user.name || '',
     profile: {
       phone: user.profile?.phone || '',
       location: user.profile?.location || '',
@@ -52,10 +53,11 @@ function shapeProfessional(pro) {
     ...pro,
     id: String(pro.id),
     userId: String(pro.user?.id || pro.userId || ''),
-    name: pro.user?.fullName || pro.user?.email || pro.name || 'Expert Node',
+    name: pro.user?.fullName || pro.name || 'Freelancer',
     avatar: pro.user?.profileImage || pro.avatar || '',
     bio: pro.user?.profile?.bio || pro.bio || '',
-    categoryId: pro.category?.id ? String(pro.category.id) : null,
+    portfolio: pro.portfolio || pro.user?.profile?.portfolio || '',
+    categoryId: pro.category?.id ? String(pro.category.id) : pro.categoryId != null ? String(pro.categoryId) : null,
     category: categoryName,
     rate: typeof pro.rate === 'string' ? pro.rate : toCurrency(pro.rateValue ?? pro.rate),
     skills: Array.isArray(pro.skills) ? pro.skills : [],
@@ -67,7 +69,7 @@ function shapeService(service) {
   return {
     ...service,
     id: String(service.id),
-    professionalId: String(service.professionalId),
+    professionalId: String(service.professionalId ?? service.professional?.id ?? ''),
     title: service.name || service.title || 'Untitled',
     price: Number(service.price || 0),
     priceLabel: service.priceLabel || toCurrency(service.price),
@@ -78,8 +80,11 @@ function shapeHire(hire) {
   return {
     ...hire,
     id: String(hire.id),
-    clientUserId: String(hire.clientUserId),
-    professionalId: String(hire.professionalId),
+    clientUserId: String(hire.clientUserId ?? hire.clientUser?.id ?? ''),
+    professionalId: String(hire.professionalId ?? hire.professional?.id ?? ''),
+    jobId: hire.jobId != null ? String(hire.jobId) : null,
+    amountValue: Number(hire.amountValue ?? hire.amount ?? 0),
+    status: String(hire.status || 'PENDING').toUpperCase(),
     serviceId: hire.serviceId ? String(hire.serviceId) : null,
     amount: typeof hire.amount === 'string' ? hire.amount : toCurrency(hire.amountValue ?? hire.amount),
   };
@@ -110,7 +115,7 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    throw new Error(data?.error || 'Request failed');
+    throw new Error(data?.message || data?.error || `Request failed (${response.status})`);
   }
 
   return data;
@@ -126,7 +131,7 @@ export async function login(data) {
 }
 
 export async function register(data) {
-  const payload = { ...data, role: normalizeRole(data?.role) };
+  const payload = { ...data, fullName:data.fullName||data.name, role: normalizeRole(data?.role) };
   const session = await request('/auth/register', {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -156,7 +161,7 @@ export async function fetchUsers() {
 export async function createUser(data) {
   const user = await request('/users', {
     method: 'POST',
-    body: JSON.stringify({ ...data, role: normalizeRole(data?.role) }),
+    body: JSON.stringify({ ...data, role: normalizeRole(data?.role), fullName: data.fullName || data.name }),
   });
   return shapeUser(user);
 }
@@ -215,7 +220,7 @@ export async function fetchAcceptedFriends() {
 }
 
 export async function updateConnectionStatus(id, status) {
-  const path = status === 'accepted' ? `/connections/${id}/accept` : `/connections/${id}/reject`;
+  const path = `/connections/${id}/${status==='accepted'?'accept':status==='withdrawn'?'withdraw':'reject'}`;
   return request(path, { method: 'PUT' });
 }
 
@@ -278,7 +283,7 @@ export async function fetchHires() {
 }
 
 export async function createHire(data) {
-  const payload = { ...data, amountValue: data.amount || data.amountValue };
+  const payload = { ...data, amountValue: data.amountValue ?? data.amount };
   const hire = await request('/hires', { method: 'POST', body: JSON.stringify(payload) });
   return shapeHire(hire);
 }
@@ -347,3 +352,15 @@ export async function sendMessage(receiverId, content) {
     body: JSON.stringify({ receiverId, content }),
   });
 }
+
+export async function fetchProfessionalReviews(id) { return request(`/professionals/${id}/reviews`); }
+export async function reviewHire(id, data) { return request(`/hires/${id}/review`,{method:'POST',body:JSON.stringify(data)}); }
+export async function createMilestone(hireId,data) {
+  return request(`/hires/${hireId}/milestones`,{method:'POST',body:JSON.stringify(data)});
+}
+export async function updateMilestone(hireId,milestoneId,data) {
+  return request(`/hires/${hireId}/milestones/${milestoneId}`,{method:'PUT',body:JSON.stringify(data)});
+}
+export async function fetchSupportTickets(){return request('/support');}
+export async function createSupportTicket(data){return request('/support',{method:'POST',body:JSON.stringify(data)});}
+export async function updateSupportTicket(id,data){return request(`/support/${id}`,{method:'PUT',body:JSON.stringify(data)});}
