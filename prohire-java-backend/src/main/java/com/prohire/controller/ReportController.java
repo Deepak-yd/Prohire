@@ -35,6 +35,7 @@ public class ReportController {
 
         for (User u : users) {
             String role = (u.getRole() != null) ? u.getRole().toLowerCase() : "user";
+            if("client".equals(role))role="user";
             usersByRole.put(role, usersByRole.getOrDefault(role, 0L) + 1);
         }
         reports.put("usersByRole", usersByRole);
@@ -42,16 +43,17 @@ public class ReportController {
         // Group hires by status
         List<Hire> hires = hireRepository.findAll();
         Map<String, Long> hiresByStatus = new HashMap<>();
-        hiresByStatus.put("Completed", 0L);
-        hiresByStatus.put("Pending", 0L);
-        hiresByStatus.put("Ongoing", 0L);
-        hiresByStatus.put("Cancelled", 0L);
+        hiresByStatus.put("COMPLETED", 0L);
+        hiresByStatus.put("PENDING", 0L);
+        hiresByStatus.put("ONGOING", 0L);
+        hiresByStatus.put("SUBMITTED",0L);
+        hiresByStatus.put("CANCELLED", 0L);
 
         for (Hire h : hires) {
             String status = (h.getStatus() != null) ? h.getStatus() : "Pending";
 
             // Standardize capitalization to match frontend expectations
-            String formattedStatus = status.substring(0, 1).toUpperCase() + status.substring(1).toLowerCase();
+            String formattedStatus = status.toUpperCase(java.util.Locale.ROOT);
             hiresByStatus.put(formattedStatus, hiresByStatus.getOrDefault(formattedStatus, 0L) + 1);
         }
         reports.put("hiresByStatus", hiresByStatus);
@@ -62,9 +64,9 @@ public class ReportController {
                 .mapToDouble(h -> h.getAmountValue() != null ? h.getAmountValue() : 0.0)
                 .sum();
 
-        // If system is new and revenue is 0, give a baseline dynamic metric or just
-        // return actual
-        reports.put("totalRevenue", totalRevenue > 0 ? totalRevenue : 125000.0);
+        // Actual completed contract value; no payment processing.
+        reports.put("totalRevenue",totalRevenue);
+        reports.put("totalContractValue",totalRevenue);
 
         return reports;
     }
