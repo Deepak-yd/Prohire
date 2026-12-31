@@ -24,6 +24,7 @@ public class User {
     private String email;
 
     @Column(nullable = false)
+    @com.fasterxml.jackson.annotation.JsonProperty(access = com.fasterxml.jackson.annotation.JsonProperty.Access.WRITE_ONLY)
     private String password;
 
     private String fullName;
@@ -35,11 +36,22 @@ public class User {
     @Builder.Default
     private Boolean isEmailVerified = false;
 
+    // Nullable for compatibility with existing rows; null is legacy active.
+    @Builder.Default
+    private Boolean active = true;
+
+    @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    public String getStatus(){ return Boolean.FALSE.equals(active)?"Inactive":"Active"; }
+    @com.fasterxml.jackson.annotation.JsonProperty(access=com.fasterxml.jackson.annotation.JsonProperty.Access.READ_ONLY)
+    public String getName(){ return fullName; }
+
     private LocalDateTime createdAt;
     
     private LocalDateTime updatedAt;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @lombok.EqualsAndHashCode.Exclude
+    @lombok.ToString.Exclude
     private Profile profile;
 
     @PrePersist
